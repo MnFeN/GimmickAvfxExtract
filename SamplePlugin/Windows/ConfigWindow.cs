@@ -1,7 +1,18 @@
-﻿using System;
-using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Utility;
+using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
+using System;
+using System.Numerics;
+
+using Dalamud.Bindings.ImGui;
+using Dalamud.Hooking;
+using Dalamud.Interface.Utility;
+using Dalamud.Interface.Utility.Raii;
+using Dalamud.Interface.Windowing;
+using Lumina.Excel.Sheets;
+using System;
+using System.Numerics;
 
 namespace SamplePlugin.Windows;
 
@@ -38,7 +49,7 @@ public class ConfigWindow : Window, IDisposable
         }
     }
 
-    public override void Draw()
+    public unsafe override void Draw()
     {
         // Can't ref a property, so use a local copy
         var configValue = configuration.SomePropertyToBeSavedAndWithADefault;
@@ -55,5 +66,21 @@ public class ConfigWindow : Window, IDisposable
             configuration.IsConfigWindowMovable = movable;
             configuration.Save();
         }
+
+        var territoryId = Plugin.ClientState.TerritoryType;
+        if (Plugin.DataManager.GetExcelSheet<TerritoryType>().TryGetRow(territoryId, out var territoryRow))
+        {
+            ImGui.Text($"We are currently in ({territoryId}) '{territoryRow.PlaceName.Value.Name}'");
+        }
+        else
+        {
+            ImGui.Text("Invalid territory.");
+        }
+
+        ImGui.Text("Invalid territory.");
+
+        var clientObjectManager = FFXIVClientStructs.FFXIV.Client.Game.Object.ClientObjectManager.Instance();
+        ImGui.Text($"clientObjectManager: {(ulong)clientObjectManager:X}");
     }
+
 }
